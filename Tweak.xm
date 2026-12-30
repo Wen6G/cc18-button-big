@@ -41,10 +41,26 @@ static void styleView(UIView *view, int depth) {
         styleView(sub, depth + 1);
     }
 }
+static void fixRoundButtons(UIView *view, int depth) {
+    if (depth > 12) return;
+    for (UIView *sub in view.subviews) {
+        CGFloat w = sub.bounds.size.width, h = sub.bounds.size.height;
+        if (w > 40 && w < 90 && fabs(w-h) < 2) {
+            NSString *cls = NSStringFromClass([sub class]);
+            if ([cls containsString:@"Button"] || [cls containsString:@"Glyph"] || [sub isKindOfClass:[UIButton class]]) {
+                sub.layer.cornerRadius = w/2.0;
+                sub.layer.masksToBounds = YES;
+                sub.clipsToBounds = YES;
+                if (sub.layer.mask) sub.layer.mask = nil;
+            }
+        }
+        fixRoundButtons(sub, depth+1);
+    }
+}
 %hook CCUIOverlayViewController
-- (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
+- (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); fixRoundButtons(self.view, 0); }
 %end
 %hook CCUIModularControlCenterOverlayViewController
-- (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
+- (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); fixRoundButtons(self.view, 0); }
 %end
-%ctor { NSLog(@"[CC18ButtonBig] v7 dedupe"); }
+%ctor { NSLog(@"[CC18ButtonBig] v8 wifi-round"); }
