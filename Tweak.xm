@@ -19,12 +19,18 @@ static void styleView(UIView *view, int depth) {
     if (depth > 10) return;
     for (UIView *sub in view.subviews) {
         if (looksLikeTopButton(sub)) {
-            sub.backgroundColor = [UIColor colorWithWhite:0.55 alpha:0.35];
-            sub.layer.cornerRadius = kCircleSize / 2.0;
-            sub.clipsToBounds = YES;
-            if (sub.bounds.size.width < kCircleSize) {
-                CGFloat s = kCircleSize / MAX(sub.bounds.size.width, 1);
-                sub.transform = CGAffineTransformMakeScale(s, s);
+            UIView *parent = sub.superview;
+            if (parent && ![parent viewWithTag:987654]) {
+                UIView *circle = [[UIView alloc] initWithFrame:CGRectMake(0,0,kCircleSize,kCircleSize)];
+                circle.tag = 987654;
+                circle.backgroundColor = [UIColor colorWithWhite:0.55 alpha:0.35];
+                circle.layer.cornerRadius = kCircleSize/2.0;
+                circle.userInteractionEnabled = NO;
+                circle.center = sub.center;
+                [parent insertSubview:circle belowSubview:sub];
+            }
+            for (UIView *inner in sub.subviews) {
+                inner.transform = CGAffineTransformMakeScale(1.4, 1.4);
             }
         }
         styleView(sub, depth + 1);
@@ -36,4 +42,4 @@ static void styleView(UIView *view, int depth) {
 %hook CCUIModularControlCenterOverlayViewController
 - (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
 %end
-%ctor { NSLog(@"[CC18ButtonBig] loaded"); }
+%ctor { NSLog(@"[CC18ButtonBig] v4 loaded"); }
