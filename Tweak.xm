@@ -2,22 +2,22 @@
 #import <objc/runtime.h>
 @interface CCUIOverlayViewController : UIViewController @end
 @interface CCUIModularControlCenterOverlayViewController : UIViewController @end
-static const CGFloat kCircleSize = 50.0;
-static BOOL isLeftTopButton(UIView *v) {
+static const CGFloat kCircleSize = 38.0;
+static BOOL isEdgeTopButton(UIView *v) {
     if (v.bounds.size.width <= 0 || v.bounds.size.width > 70) return NO;
     if (v.bounds.size.height <= 0 || v.bounds.size.height > 70) return NO;
     UIWindow *win = v.window;
     if (!win) return NO;
     CGRect r = [v convertRect:v.bounds toView:win];
     if (r.origin.y > 140) return NO;
-    if (r.origin.x > 80) return NO;
+    if (r.origin.x > 80 && r.origin.x < win.bounds.size.width - 110) return NO;
     NSString *cls = NSStringFromClass([v class]);
     return [cls containsString:@"Button"] || [v isKindOfClass:[UIButton class]] || [cls containsString:@"Glyph"] || [cls containsString:@"Round"];
 }
 static void styleView(UIView *view, int depth) {
     if (depth > 10) return;
     for (UIView *sub in view.subviews) {
-        if (isLeftTopButton(sub) && ![sub viewWithTag:987654]) {
+        if (isEdgeTopButton(sub) && ![sub viewWithTag:987654]) {
             UIView *circle = [[UIView alloc] initWithFrame:CGRectMake(0,0,kCircleSize,kCircleSize)];
             circle.tag = 987654;
             circle.backgroundColor = [UIColor colorWithWhite:0.35 alpha:0.45];
@@ -38,4 +38,4 @@ static void styleView(UIView *view, int depth) {
 %hook CCUIModularControlCenterOverlayViewController
 - (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
 %end
-%ctor { NSLog(@"[CC18ButtonBig] v6 left only"); }
+%ctor { NSLog(@"[CC18ButtonBig] v7 both 38 dark gray"); }
