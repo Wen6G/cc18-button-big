@@ -2,7 +2,7 @@
 #import <objc/runtime.h>
 @interface CCUIOverlayViewController : UIViewController @end
 @interface CCUIModularControlCenterOverlayViewController : UIViewController @end
-static const CGFloat kCircleSize = 50.0;
+static const CGFloat kCircleSize = 38.0;
 static BOOL looksLikeTopButton(UIView *v) {
     if (v.bounds.size.width <= 0 || v.bounds.size.width > 70) return NO;
     if (v.bounds.size.height <= 0 || v.bounds.size.height > 70) return NO;
@@ -23,7 +23,7 @@ static void styleView(UIView *view, int depth) {
             if (parent && ![sub viewWithTag:987654]) {
                 UIView *circle = [[UIView alloc] initWithFrame:CGRectMake(0,0,kCircleSize,kCircleSize)];
                 circle.tag = 987654;
-                circle.backgroundColor = [UIColor colorWithWhite:0.55 alpha:0.35];
+                circle.backgroundColor = [UIColor colorWithWhite:0.35 alpha:0.45];
                 circle.layer.cornerRadius = kCircleSize/2.0;
                 circle.userInteractionEnabled = NO;
                 circle.center = CGPointMake(sub.bounds.size.width/2, sub.bounds.size.height/2);
