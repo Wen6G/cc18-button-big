@@ -2,7 +2,7 @@
 #import <objc/runtime.h>
 @interface CCUIOverlayViewController : UIViewController @end
 @interface CCUIModularControlCenterOverlayViewController : UIViewController @end
-static const CGFloat kCircleSize = 44.0;
+static const CGFloat kCircleSize = 50.0;
 static BOOL looksLikeTopButton(UIView *v) {
     if (v.bounds.size.width <= 0 || v.bounds.size.width > 70) return NO;
     if (v.bounds.size.height <= 0 || v.bounds.size.height > 70) return NO;
@@ -20,17 +20,17 @@ static void styleView(UIView *view, int depth) {
     for (UIView *sub in view.subviews) {
         if (looksLikeTopButton(sub)) {
             UIView *parent = sub.superview;
-            if (parent && ![parent viewWithTag:987654]) {
+            if (parent && ![sub viewWithTag:987654]) {
                 UIView *circle = [[UIView alloc] initWithFrame:CGRectMake(0,0,kCircleSize,kCircleSize)];
                 circle.tag = 987654;
                 circle.backgroundColor = [UIColor colorWithWhite:0.55 alpha:0.35];
                 circle.layer.cornerRadius = kCircleSize/2.0;
                 circle.userInteractionEnabled = NO;
-                circle.center = sub.center;
-                [parent insertSubview:circle belowSubview:sub];
+                circle.center = CGPointMake(sub.bounds.size.width/2, sub.bounds.size.height/2);
+                [sub insertSubview:circle atIndex:0];
             }
             for (UIView *inner in sub.subviews) {
-                inner.transform = CGAffineTransformMakeScale(1.4, 1.4);
+                if (inner.tag != 987654) inner.transform = CGAffineTransformMakeScale(1.4, 1.4);
             }
         }
         styleView(sub, depth + 1);
@@ -42,4 +42,4 @@ static void styleView(UIView *view, int depth) {
 %hook CCUIModularControlCenterOverlayViewController
 - (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
 %end
-%ctor { NSLog(@"[CC18ButtonBig] v4 loaded"); }
+%ctor { NSLog(@"[CC18ButtonBig] v5 loaded"); }
