@@ -10,14 +10,23 @@ static BOOL isEdgeTopButton(UIView *v) {
     if (!win) return NO;
     CGRect r = [v convertRect:v.bounds toView:win];
     if (r.origin.y > 140) return NO;
-    if (r.origin.x > 80 && r.origin.x < win.bounds.size.width - 110) return NO;
+    CGFloat w = win.bounds.size.width;
+    if (r.origin.x > 80 && r.origin.x < w - 120) return NO;
     NSString *cls = NSStringFromClass([v class]);
     return [cls containsString:@"Button"] || [v isKindOfClass:[UIButton class]] || [cls containsString:@"Glyph"] || [cls containsString:@"Round"];
+}
+static BOOL ancestorHasCircle(UIView *v) {
+    UIView *p = v.superview;
+    while (p) {
+        for (UIView *sib in p.subviews) if (sib.tag == 987654) return YES;
+        p = p.superview;
+    }
+    return NO;
 }
 static void styleView(UIView *view, int depth) {
     if (depth > 10) return;
     for (UIView *sub in view.subviews) {
-        if (isEdgeTopButton(sub) && ![sub viewWithTag:987654]) {
+        if (isEdgeTopButton(sub) && ![sub viewWithTag:987654] && !ancestorHasCircle(sub)) {
             UIView *circle = [[UIView alloc] initWithFrame:CGRectMake(0,0,kCircleSize,kCircleSize)];
             circle.tag = 987654;
             circle.backgroundColor = [UIColor colorWithWhite:0.35 alpha:0.45];
@@ -38,4 +47,4 @@ static void styleView(UIView *view, int depth) {
 %hook CCUIModularControlCenterOverlayViewController
 - (void)viewDidLayoutSubviews { %orig; styleView(self.view, 0); }
 %end
-%ctor { NSLog(@"[CC18ButtonBig] v7 both 38 dark gray"); }
+%ctor { NSLog(@"[CC18ButtonBig] v7 dedupe"); }
