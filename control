@@ -1,6 +1,6 @@
 Package: com.weng.cc18buttonbig
 Name: CC18ButtonBig
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm64e
 Description: 放大 ControlCenter18 顶部按钮
 Maintainer: WenG
